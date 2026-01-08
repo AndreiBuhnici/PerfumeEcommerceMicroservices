@@ -1,4 +1,6 @@
-export const BASE_URL = "http://localhost:8080";
+// Use environment variable or default to relative path (works with nginx proxy)
+// In development: http://localhost:8080, in Docker: uses nginx proxy (empty string)
+export const BASE_URL = process.env.REACT_APP_API_URL || "";
 export const API_BASE_URL = BASE_URL + "/api/v1";
 export const WEBSOCKET_URL = BASE_URL + "/websocket";
 
@@ -8,17 +10,17 @@ export const CART = "/cart";
 export const PERFUMES = "/perfumes";
 
 // admin
-export const ADMIN_ADD = "/admin/add";
-export const ADMIN_EDIT = "/admin/edit";
-export const ADMIN_DELETE = "/admin/delete";
-export const ADMIN_USER = "/admin/user";
-export const ADMIN_USER_ALL = "/admin/user/all";
-export const ADMIN_ORDER = "/admin/order";
-export const ADMIN_ORDERS = "/admin/orders";
-export const ADMIN_GRAPHQL_USER = "/admin/graphql/user";
-export const ADMIN_GRAPHQL_USER_ALL = "/admin/graphql/user/all";
-export const ADMIN_GRAPHQL_ORDERS = "/admin/graphql/orders";
-export const ADMIN_GRAPHQL_ORDER = "/admin/graphql/order";
+export const ADMIN_ADD = "/perfumes/add";
+export const ADMIN_EDIT = "/perfumes/edit";
+export const ADMIN_DELETE = "/perfumes/delete";
+export const ADMIN_USER = "/users";
+export const ADMIN_USER_ALL = "/users/all";
+export const ADMIN_ORDER = "/order/order";
+export const ADMIN_ORDERS = "/order/orders";
+export const ADMIN_GRAPHQL_USER = "/users/graphql/user";
+export const ADMIN_GRAPHQL_USER_ALL = "/users/graphql/user/all";
+export const ADMIN_GRAPHQL_ORDERS = "/order/graphql/orders";
+export const ADMIN_GRAPHQL_ORDER = "/order/graphql/order";
 
 // auth
 export const AUTH_LOGIN = "/auth/login";
@@ -36,7 +38,7 @@ export const REVIEW = "/review";
 
 // user
 export const USERS = "/users";
-export const USERS_CART = "/users/cart";
+export const USERS_CART = "/perfumes/ids";
 export const USERS_GRAPHQL = "/users/graphql";
 
 // perfumes
