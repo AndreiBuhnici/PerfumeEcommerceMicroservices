@@ -1,0 +1,136 @@
+version: '3.8'
+
+services:
+  # MailHog - Fake SMTP server for testing emails
+  mailhog:
+    image: mailhog/mailhog
+    container_name: ecommerce-mailhog
+    ports:
+      - "1025:1025"   # SMTP port
+      - "8025:8025"   # Web UI
+    networks:
+      - ecommerce-network
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:13-alpine
+    container_name: ecommerce-postgres
+    environment:
+      POSTGRES_DB: perfume
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d perfume"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # User Service - Authentication, Registration, User Management
+  user-service:
+    build:
+      context: ./user-service
+      dockerfile: Dockerfile
+    container_name: ecommerce-user-service
+    environment:
+      DB_HOST: postgres
+      DB_USER: postgres
+      DB_PASSWORD: root
+      APP_HOSTNAME: "localhost:3000"
+      JWT_SECRET: dejavu
+      NOTIFICATION_APP_HOSTNAME: notification-service:8091
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # Review Service - Product Reviews Management
+  review-service:
+    build:
+      context: ./review-service
+      dockerfile: Dockerfile
+    container_name: ecommerce-review-service
+    environment:
+      DB_HOST: postgres
+      DB_USER: postgres
+      DB_PASSWORD: root
+      APP_HOSTNAME: "localhost:3000"
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # Notification Service - Email notifications
+  notification-service:
+    build:
+      context: ./notification-service
+      dockerfile: Dockerfile
+    container_name: ecommerce-notification-service
+    environment:
+      APP_HOSTNAME: "localhost:3000"
+      JWT_SECRET: dejavu
+      MAIL_HOST: mailhog
+      MAIL_USERNAME: test@test.com
+      MAIL_PASSWORD: test
+      MAIL_PORT: 1025
+    ports:
+      - "8091:8091"
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # Product Service - Product and Order Management
+  product-service:
+    build:
+      context: ./product-service
+      dockerfile: Dockerfile
+    container_name: ecommerce-product-service
+    environment:
+      DB_HOST: postgres
+      DB_USER: postgres
+      DB_PASSWORD: root
+      APP_HOSTNAME: "localhost:3000"
+      JWT_SECRET: dejavu
+      NOTIFICATION_APP_HOSTNAME: notification-service:8091
+    ports:
+      - "8090:8090"
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ecommerce-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - product-service
+      - user-service
+      - review-service
+      - notification-service
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+networks:
+  ecommerce-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

@@ -1,0 +1,80 @@
+version: '3.8'
+
+# Development Docker Compose - with hot reload support
+# Usage: docker-compose -f docker-compose.dev.yml up
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:13-alpine
+    container_name: ecommerce-postgres-dev
+    environment:
+      POSTGRES_DB: perfume
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+    networks:
+      - ecommerce-network-dev
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d perfume"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Spring Boot Backend (with source mounted for development)
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: ecommerce-backend-dev
+    environment:
+      # Activate docker profile (disables OAuth2)
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/perfume
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_JPA_SHOW_SQL: "true"
+      JWT_SECRET: dejavu
+      JWT_EXPIRATION: 604800
+      HOSTNAME: localhost:3000
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ecommerce-network-dev
+    restart: unless-stopped
+
+  # React Frontend (development server with hot reload)
+  frontend:
+    image: node:14-alpine
+    container_name: ecommerce-frontend-dev
+    working_dir: /app
+    command: sh -c "npm install && npm start"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8080
+      - CHOKIDAR_USEPOLLING=true
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - ecommerce-network-dev
+    stdin_open: true
+    tty: true
+
+networks:
+  ecommerce-network-dev:
+    driver: bridge
+
+volumes:
+  postgres_data_dev:

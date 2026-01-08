@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registration</title>
+</head>
+<body>
+<div style="text-align: center">
+    <h3>Hello, <span th:text="${firstName}">User</span></h3>
+    <p>Welcome to Perfume Store!</p>
+    <p>Please click the link below to activate your account:</p>
+    <a th:href="${registrationUrl}">Activate Account</a>
+</div>
+</body>
+</html>
