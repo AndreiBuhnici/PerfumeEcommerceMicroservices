@@ -23,7 +23,7 @@ const DeleteModal: FC<PropsType> = ({ visible, deletePerfumeHandler, handleCance
                     />
                 </Col>
                 <Col span={12}>
-                    <Typography.Text>Are you sure too delete?</Typography.Text>
+                    <Typography.Text>Are you sure you want to delete?</Typography.Text>
                     <Typography.Title level={5}>{perfumeInfo?.perfumer}</Typography.Title>
                     <Typography.Title level={5}>{perfumeInfo?.perfumeTitle}</Typography.Title>
                 </Col>

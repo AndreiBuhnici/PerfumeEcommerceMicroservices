@@ -37,7 +37,15 @@ const PerfumeCard: FC<PropsType> = ({ perfume, colSpan, edit, onOpenDelete }): R
                                   <Link to={`${ACCOUNT_ADMIN_PERFUMES}/${perfume.id}`}>
                                       <Button icon={<EditOutlined />}>Edit</Button>
                                   </Link>,
-                                  <Button icon={<DeleteOutlined />} onClick={() => onOpenDelete!(perfume)} danger>
+                                <Button
+                                    danger
+                                    icon={<DeleteOutlined />}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        onOpenDelete?.(perfume);
+                                    }}
+                                >
                                       Delete
                                   </Button>
                               ]
